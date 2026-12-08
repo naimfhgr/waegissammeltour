@@ -347,7 +347,7 @@ kbd{display:inline-block;min-width:2em;text-align:center;font-family:var(--f-tit
           <span><kbd>←</kbd> <kbd>A</kbd></span><span><b>Bremse</b>, auch rückwärts.</span>
           <span><kbd>Esc</kbd></span><span><b>Pause.</b></span>
         </div>
-        <p>In der Luft kippt <b>Gas</b> Wägi nach hinten und die <b>Bremse</b> nach vorn. So landest du sicher auf den Rädern.</p>
+        <p>In der Luft kippt <b>Gas</b> Wägi nach hinten und die <b>Bremse</b> nach vorn. Lande <b>parallel zum Hang</b>: Das gibt Bonus, eine schiefe Landung kostet Akku.</p>
         <p>Die Fahrt endet, wenn der <b>Akku leer</b> ist oder Wägi <b>auf dem Kopf</b> landet.</p>
       </div>
       <div class="start-teil">
@@ -501,23 +501,23 @@ const WAGEN={
 const WINDRAD={windrad:true,h:5.2,p:1};
 const REGIONEN={
   feld:{name:'Feld',ort:'Seeland',wohin:'aufs Feld',akk:'das Feld',preis:0,mult:1,seed:1291,grip:1,
-    tag:'Sanfte Hügel und viel Grip. Hier wächst das Gemüse.',
-    okt:[{a:3.3,l:42},{a:1.15,l:15},{a:.1,l:3.1}],r0:.42,anstieg:1500,zunahme:.0004,trend:.035,stufen:0,
-    blitz0:120,blitzPlus:55,blitzQuad:6,luftRate:14,luftMin:1.1,salto:60,
+    tag:'Wellige Hügel und viel Grip. Hier wächst das Gemüse.',
+    okt:[{a:3.3,l:40},{a:1.5,l:13},{a:.12,l:3.1}],r0:.75,anstieg:1000,zunahme:.0004,trend:.035,stufen:0,landung:25,
+    blitz0:110,blitzPlus:58,blitzQuad:6,luftRate:14,luftMin:1.1,salto:60,
     farben:{himmel:'#9fd3ea',kante:'#5f9e45',kanteHell:'#a6d977',staub:'#d9c49a',tief:'rgba(70,44,20,.28)'},
     deko:[{b:'feld/baum.png',h:4,p:3},{b:'feld/traktor.png',h:2.2,p:1.2},{b:'energie/solarpanel.png',h:1.6,p:1.5},WINDRAD],dekoP:.55,
     freshies:[['ruebli','Rüebli-Röbi','Rüebli'],['salat','Salat-Sali','Salat'],['kartoffel','Härdöpfel-Hansli','Kartoffel'],['zwiebel','Zibele-Zita','Zwiebel'],['lauch','Lauch-Lisi','Lauch'],['kohl','Chabis-Chäppi','Kohl']]},
-  alp:{name:'Alp',ort:'Berner Oberland',wohin:'auf die Alp',akk:'die Alp',preis:2500,mult:2,seed:7723,grip:.86,
-    tag:'Steile Hänge und weniger Grip. Hier kommen Milch und Käse her. Münzen zählen doppelt.',
-    okt:[{a:3.9,l:37,e:.86},{a:1.8,l:11.5},{a:.22,l:2.7}],r0:.5,anstieg:1700,zunahme:.00025,trend:.045,stufen:0,
-    blitz0:125,blitzPlus:55,blitzQuad:6,luftRate:28,luftMin:1.1,salto:120,
-    farben:{himmel:'#8cc6ea',kante:'#6aa552',kanteHell:'#b4e08a',staub:'#e2d6bd',tief:'rgba(70,44,20,.28)'},
+  alp:{name:'Alp',ort:'Berner Oberland',wohin:'auf die Alp',akk:'die Alp',preis:2500,mult:2,seed:7723,grip:.8,
+    tag:'Steile Felshänge, Schanzen und weniger Grip. Hier kommen Milch und Käse her. Münzen zählen doppelt.',
+    okt:[{a:4.2,l:36,e:.86},{a:1.9,l:11},{a:.25,l:2.7}],r0:.8,anstieg:1100,zunahme:.0003,trend:.055,stufen:0,landung:40,
+    blitz0:115,blitzPlus:62,blitzQuad:7,luftRate:28,luftMin:1.1,salto:120,
+    farben:{himmel:'#8cc6ea',kante:'#7f8a83',kanteHell:'#c3cbc6',staub:'#cfd3d0',tief:'rgba(70,44,20,.28)'},
     deko:[{b:'alp/tanne.png',h:4.5,p:3},{b:'alp/kuh.png',h:1.5,p:1.6},{b:'energie/solarpanel.png',h:1.6,p:1},WINDRAD],dekoP:.5,
     freshies:[['milch','Milch-Meieli','Milch'],['kaese','Chäs-Chläusli','Käse'],['butter','Anke-Anneli','Butter'],['joghurt','Jogi-Jöggeli','Joghurt'],['rahm','Nidle-Nelli','Rahm'],['quark','Quark-Kari','Quark']]},
   stadt:{name:'Stadt',ort:'Zürich',wohin:'in die Stadt',akk:'die Stadt',preis:8000,mult:3,seed:4409,grip:.95,
     tag:'Treppen, Rampen und Absätze. Hier wird gebacken. Münzen zählen dreifach.',
-    okt:[{a:3.4,l:34},{a:1.1,l:12}],r0:.5,anstieg:1800,zunahme:.0003,trend:.03,stufen:1.0,
-    blitz0:130,blitzPlus:60,blitzQuad:7,luftRate:20,luftMin:1.1,salto:90,
+    okt:[{a:3.6,l:32},{a:1.2,l:12}],r0:.75,anstieg:1200,zunahme:.0003,trend:.045,stufen:1.1,landung:35,
+    blitz0:115,blitzPlus:72,blitzQuad:9,luftRate:20,luftMin:1.1,salto:90,
     farben:{himmel:'#b7c3d3',kante:'#8f9497',kanteHell:'#d0d4d6',staub:'#d9d4cc',tief:'rgba(50,40,30,.3)'},
     deko:[{b:'stadt/haus.png',h:6,p:2.4},{b:'stadt/laden.png',h:3.8,p:1},{b:'stadt/laterne.png',h:3.6,p:2},{b:'energie/solarpanel.png',h:1.6,p:.8}],dekoP:.62,
     freshies:[['brot','Brot-Bruno','Brot'],['gipfeli','Gipfeli-Gigi','Gipfeli'],['zopf','Zöpfli-Züsi','Zopf'],['nussgipfel','Nussgipfel-Nöldi','Nussgipfel'],['weggli','Weggli-Wädi','Weggli'],['buerli','Bürli-Bärti','Bürli']]}
@@ -527,6 +527,8 @@ const ALLE_FRESHIES=[];
 REGION_IDS.forEach(r=>REGIONEN[r].freshies.forEach(f=>ALLE_FRESHIES.push({id:f[0],name:f[1],produkt:f[2],region:r,bild:'freshies/'+f[0]+'.png'})));
 const FRESHIE=Object.fromEntries(ALLE_FRESHIES.map(f=>[f.id,f]));
 const DOPPELT_WERT=50;
+// Spielregeln Akku: Einheiten pro Sekunde mit Gas bzw. beim Rollen; schiefe Landung kostet Akku
+const AKKU_GAS=5, AKKU_ROLLEN=1.3, LANDUNG_STRAFE=12;
 const REITER=['upgrades','wagen','regionen','album'];
 
 /* ================= Bilder laden ================= */
@@ -772,7 +774,7 @@ function stepRun(dt){
   const a=chassis.getAngle();
 
   if(!lauf.gestuerzt){
-    lauf.akku=Math.max(0,lauf.akku-dt*(ctl.gas?4.4:1.3)*V.verbrauch);
+    lauf.akku=Math.max(0,lauf.akku-dt*(ctl.gas?AKKU_GAS:AKKU_ROLLEN)*V.verbrauch);
     for(let i=0;i<items.length;i++){ const it=items[i]; if(it.got) continue; const dx=it.x-p.x; if(dx>4) break; if(dx<-4) continue; const dy=it.y-p.y; if(dx*dx+dy*dy<FORM.greifen*FORM.greifen) nehmen(it); }
     if(items.length&&items[0].x<p.x-50) items=items.filter(it=>it.x>p.x-45&&!it.got||it.x>p.x-4);
     const luft=an===0&&!korb;
@@ -782,6 +784,12 @@ function stepRun(dt){
     } else {
       if(lauf.luftT>R.luftMin) bonusGeben(lauf.luftT*R.luftRate*R.mult,'Luftsprung');
       if(lauf.luftT>.35) sfx('landung',clamp(lauf.luftT/1.5,.35,1));
+      if(lauf.luftT>.6&&!randTreffer){
+        // Landung bewerten: Wagen parallel zum Hang = sauber, stark schief = Akku-Verlust
+        let d=a-Math.atan(neigung(p.x)); d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+        if(Math.abs(d)<.22) bonusGeben(R.landung*R.mult,'Saubere Landung');
+        else if(Math.abs(d)>.5){ lauf.akku=Math.max(0,lauf.akku-LANDUNG_STRAFE*W8.akku/100); lauf.wackeln=reduceMotion?0:.35; toast('Schiefe Landung: −'+LANDUNG_STRAFE+' % Akku'); sfx('landung',1); }
+      }
       lauf.luftT=0; lauf.salto=0;
     }
     lauf.letzterWinkel=a;
@@ -808,6 +816,7 @@ function startRun(){
   showUI(); audioOn();
   toast(R.name+' · '+R.ort,1800);
   if(save.fahrten<3) setTimeout(()=>{ if(mode==='fahrt') toast(coarse?'Rechts tippen: Gas · links tippen: Bremse':'Gas: → oder D · Bremse: ← oder A',4200); },900);
+  if(save.fahrten<5) setTimeout(()=>{ if(mode==='fahrt') toast('Tipp: In der Luft mit Gas und Bremse kippen und parallel zum Hang landen',4600); },6500);
   const p0=chassis.getPosition(); cam.x=p0.x; cam.y=p0.y;
 }
 function naechsterTipp(){
