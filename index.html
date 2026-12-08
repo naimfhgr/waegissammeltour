@@ -156,7 +156,9 @@ h1,h2,h3,p,dl,dd{margin:0}
 .album-region{padding:10px 14px 4px;font-family:var(--f-titel);font-weight:600;font-size:1.05rem}
 .album-region small{font-family:var(--f-text);font-size:.85rem;color:var(--mute);margin-left:6px}
 .album-gitter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 14px 8px}
-.fach{background:#f6ead2;border:2px solid var(--linie);border-radius:10px;padding:4px 2px 3px;text-align:center}
+.fach{display:block;width:100%;background:#f6ead2;border:2px solid var(--linie);border-radius:10px;padding:4px 2px 3px;text-align:center;cursor:pointer;transition:transform .12s}
+.fach:hover{transform:translateY(-2px) rotate(-2deg)}
+.fach:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .fach img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
 .fach span{display:block;font-size:.72rem;line-height:1.15;color:var(--mute);overflow-wrap:anywhere}
 .fach.fehlt img{filter:brightness(0) opacity(.18)}
@@ -243,6 +245,25 @@ h1,h2,h3,p,dl,dd{margin:0}
 .sprung-knopf.an{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .pedal-links{display:flex;flex-direction:column;align-items:flex-start}
 @media (pointer:coarse){.sprung-knopf kbd{display:none}}
+.sb{max-width:440px}
+.sb-kopf{position:relative;text-align:center;padding:16px 20px 12px;background:#f3e2c2;border-bottom:3px solid var(--ink)}
+.sb-kopf small{display:inline-block;font-weight:800;font-size:.82rem;color:var(--mute);background:#fff4e3;border:2px solid var(--linie);border-radius:6px;padding:0 8px 1px}
+.sb-kopf img{display:block;width:min(210px,52vw);aspect-ratio:1;object-fit:contain;margin:6px auto 2px;animation:sb-wackeln 2.4s ease-in-out infinite}
+.sb-kopf img.fehlt{filter:brightness(0) opacity(.22);animation:none}
+.sb-kopf h2{font-family:var(--f-titel);font-weight:700;font-size:1.9rem;line-height:1.1}
+.sb-kopf p{color:var(--mute);font-weight:700;margin-top:2px}
+.sb-text{padding:14px 20px 0}
+.sb-text h3{font-family:var(--f-titel);font-weight:600;font-size:1.05rem;margin-top:8px}
+.sb-text h3:first-child{margin-top:0}
+.sb-text p{margin-top:3px;line-height:1.45}
+@keyframes sb-wackeln{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.sb-kopf img{animation:none}}
+@media (max-height:520px) and (orientation:landscape){
+  .sb{max-width:680px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);grid-template-areas:"kopf text" "kopf akt"}
+  .sb-kopf{grid-area:kopf;border-bottom:0;border-right:3px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+  .sb-kopf img{width:min(150px,36vh)}
+  .sb-text{grid-area:text} .sb .aktionen{grid-area:akt;padding-top:8px}
+}
 .dlg-schlicht{padding:18px 20px 4px}
 .dlg-schlicht h2{font-family:var(--f-titel);font-weight:700;font-size:1.9rem;line-height:1.1}
 .dlg-schlicht p{margin-top:6px;color:var(--mute)}
@@ -515,6 +536,17 @@ kbd{display:inline-block;min-width:2em;text-align:center;font-family:var(--f-tit
   <div class="dev-liste" id="dev-liste"></div>
 </aside>
 
+<section class="dialog" id="steckbrief" hidden role="dialog" aria-modal="true" aria-labelledby="sb-name">
+  <div class="tafel dlg sb">
+    <div class="sb-kopf"><small id="sb-region"></small><img id="sb-bild" alt=""><h2 id="sb-name"></h2><p id="sb-produkt"></p></div>
+    <div class="sb-text">
+      <h3 id="sb-charakter-titel">Charakter</h3><p id="sb-charakter"></p>
+      <h3 id="sb-herkunft-titel">Herkunft</h3><p id="sb-herkunft"></p>
+    </div>
+    <div class="aktionen"><button class="knopf-los klein" id="sb-zu" type="button">Zurück zum Album</button></div>
+  </div>
+</section>
+
 <section class="dialog" id="pause" hidden role="dialog" aria-labelledby="pause-titel">
   <div class="tafel dlg">
     <div class="dlg-schlicht">
@@ -620,6 +652,27 @@ const WAGEN_IDS=Object.keys(WAGEN), REGION_IDS=Object.keys(REGIONEN);
 const ALLE_FRESHIES=[];
 REGION_IDS.forEach(r=>REGIONEN[r].freshies.forEach(f=>ALLE_FRESHIES.push({id:f[0],name:f[1],produkt:f[2],region:r,bild:'freshies/'+f[0]+'.png'})));
 const FRESHIE=Object.fromEntries(ALLE_FRESHIES.map(f=>[f.id,f]));
+/* Steckbriefe der Freshies: Charakter (passend zum Gesicht) und Herkunft in der Schweiz */
+const STECKBRIEF={
+  ruebli:['Rüebli-Röbi ist von fröhlicher Natur. Er verweilt am liebsten den ganzen Tag in der warmen Erde, bis ihn ein Bauer holen kommt.','Rüebli kommen in der Schweiz hauptsächlich aus dem Seeland und aus dem Wallis.'],
+  salat:['Salat-Sali ist ziemlich verspielt. Er kommt immer auf verrückte Ideen und schüttelt dabei seine Blätter wie eine Frisur.','Salat wächst vor allem im Seeland, im Grossen Moos, das als Gemüsegarten der Schweiz gilt.'],
+  kartoffel:['Härdöpfel-Hansli ist gemütlich und rundum zufrieden. Hauptsache, es gibt bald Rösti.','Kartoffeln wachsen vor allem im Mittelland, besonders in den Kantonen Bern, Waadt und Freiburg.'],
+  zwiebel:['Zibele-Zita ist sehr gefühlvoll. Sie muss oft weinen, und wer sie schneidet, weint gleich mit.','Zwiebeln kommen vor allem aus dem Seeland und von den Feldern im Mittelland.'],
+  lauch:['Lauch-Lisi ist gross, schlank und ein bisschen eingebildet. Sie trägt die Nase gerne hoch und das Grün wie eine Krone.','Lauch ist ein typisches Wintergemüse und wächst im Seeland bis tief in den Winter hinein.'],
+  kohl:['Chabis-Chäppi ist oft verwirrt. Kein Wunder: Auf Schweizerdeutsch heisst «Chabis» auch Unsinn.','Chabis wächst im Seeland und im Berner Mittelland. Ein Teil davon wird zu Sauerkraut.'],
+  milch:['Milch-Meieli ist neugierig und will alles ganz genau wissen. Am liebsten schaut sie den Kühen beim Grasen zu.','Die Milch kommt von Bauernhöfen in der ganzen Schweiz. Im Sommer sind viele Kühe auf der Alp im Berner Oberland.'],
+  kaese:['Chäs-Chläusli grinst verschmitzt. Er hat immer einen Plan und verrät nie, wie lange er schon gereift ist.','Aus dem Berner Oberland kommen der Berner Alpkäse und der Berner Hobelkäse, beide AOP.'],
+  butter:['Anke-Anneli ist begeistert von allem. Wenn sie sich freut, werden ihre Augen zu Sternen.','Anke wird aus Rahm geschlagen. Im Sommer entsteht auf den Alpen im Berner Oberland auch Alpbutter.'],
+  joghurt:['Jogi-Jöggeli ist aufgeregt und voller Energie. Er kann es kaum erwarten, gelöffelt zu werden.','Joghurt entsteht in Molkereien aus Schweizer Milch, zum Beispiel aus dem Berner Oberland.'],
+  rahm:['Nidle-Nelli ist charmant und zwinkert gerne. Mit ihr wird jedes Dessert ein bisschen feiner.','Rahm ist das Fett der Milch. Meringues mit Rahm sollen ihren Namen von Meiringen im Berner Oberland haben.'],
+  quark:['Quark-Kari ist leicht zu erschrecken. Ein lauter Kuhglocken-Klang, und schon stehen ihm die Augen weit offen.','Quark wird aus Milch gemacht, auch aus Milch von Bergbauern im Berner Oberland.'],
+  brot:['Brot-Bruno ist ein Langschläfer. Er war die ganze Nacht im Ofen und möchte jetzt endlich ausruhen.','Das Mehl kommt aus Schweizer Getreide aus dem Mittelland, gebacken wird in Bäckereien in und um Zürich.'],
+  gipfeli:['Gipfeli-Gigi lacht laut über jeden Witz und verteilt dabei Krümel in alle Richtungen.','Gipfeli werden jeden Morgen frisch gebacken, in Zürich in fast jeder Bäckerei an der Ecke.'],
+  zopf:['Zöpfli-Züsi ist schüchtern und wird schnell rot. Dabei ist sie jeden Sonntag der Star am Frühstückstisch.','Der Butterzopf gehört in der ganzen Deutschschweiz zum Sonntag, auch in Zürich.'],
+  nussgipfel:['Nussgipfel-Nöldi ist ein Siegertyp. Er weiss, dass ihn alle mit seiner süssen Haselnussfüllung mögen.','Der Nussgipfel ist eine Schweizer Spezialität aus der Bäckerei, in Zürich ein beliebtes Znüni.'],
+  weggli:['Weggli-Wädi ist oft nervös. Er möchte immer «s Weggli und de Batze», also alles auf einmal.','Weggli sind weiche Milchbrötchen aus der Bäckerei, in Zürich besonders beliebt zum Frühstück.'],
+  buerli:['Bürli-Bärti ist gelassen und ein bisschen skeptisch. Er schaut sich alles zuerst von der Seite an.','Bürli gibt es in jeder Zürcher Bäckerei. Berühmt ist auch das St. Galler Bürli zur Bratwurst.']
+};
 const DOPPELT_WERT=50;
 // Spielregeln Akku: Einheiten pro Sekunde mit Gas bzw. beim Rollen; schiefe Landung kostet Akku
 const AKKU_GAS=5, AKKU_ROLLEN=1.3;
@@ -1101,6 +1154,7 @@ function showUI(){
   $('pause').hidden=mode!=='pause';
   $('pause-knopf').hidden=mode!=='fahrt';
   $('toasts').hidden=mode==='pause';
+  if(mode!=='menu') $('steckbrief').hidden=true;
   musikStarten();
   if(mode!=='fahrt'&&mode!=='pause'){ $('album-pop').hidden=true; document.body.classList.remove('album-offen'); document.querySelectorAll('.flieger').forEach(e=>e.remove()); albumLauf++; }
 }
@@ -1612,10 +1666,10 @@ function renderGarage(){
     const r=REGIONEN[id], k=regionAnzahl(id), voll=k>=r.freshies.length;
     h+='<div class="album-seite'+(voll?' voll':'')+'"><div class="album-region"><span>Album '+r.name+'<small>'+r.ort+'</small></span><span class="album-zahl">'+(voll?'Komplett · Cumulus-Punkte erhalten':k+' von '+r.freshies.length)+'</span></div>'+
       '<div class="album-balken"><i style="width:'+Math.round(k/r.freshies.length*100)+'%"></i></div><div class="album-gitter">'+
-      r.freshies.map(f=>{ const hat=!!save.album[f[0]]; return '<div class="fach '+(hat?'hat':'fehlt')+'"><img src="'+G+'freshies/'+f[0]+'.png" alt="'+(hat?esc(f[1]+', '+f[2]):'noch nicht gefunden')+'"><span>'+(hat?esc(f[1]):'?')+'</span></div>'; }).join('')+'</div>'+
+      r.freshies.map(f=>{ const hat=!!save.album[f[0]]; return '<button type="button" class="fach '+(hat?'hat':'fehlt')+'" data-freshie="'+f[0]+'" aria-label="'+(hat?esc(f[1])+': Steckbrief ansehen':'Noch nicht gefunden')+'"><img src="'+G+'freshies/'+f[0]+'.png" alt=""><span>'+(hat?esc(f[1]):'?')+'</span></button>'; }).join('')+'</div>'+
       (save.offen[id]?'':'<p class="album-zu">Schalte '+r.akk+' frei, um diese Freshies zu finden.</p>')+'</div>';
   });
-  $('blatt-album').innerHTML=h;
+  $('blatt-album').innerHTML=h.replace('Doppelte Freshies werden zu Münzen.</p>','Doppelte Freshies werden zu Münzen. Tippe auf ein Freshie für seinen Steckbrief.</p>');
   vorschauenZeichnen();
   if(behalten&&$(behalten)&&!$(behalten).disabled) $(behalten).focus({preventScroll:true});
 }
@@ -1674,6 +1728,7 @@ window.addEventListener('keydown',e=>{
   if(mode==='fahrt'&&!e.shiftKey&&(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')){ e.preventDefault(); if(!e.repeat) sprungWunsch(); return; }
   if(mode==='fahrt'&&(g||b)){ if(g) keys.gas=true; if(b) keys.bremse=true; e.preventDefault(); return; }
   if(e.repeat) return;
+  if(e.code==='Escape'&&!$('steckbrief').hidden){ steckbriefZu(); e.preventDefault(); return; }
   if(e.code==='Escape'||e.code==='KeyP'){ if(mode==='fahrt') setPaused(true); else if(mode==='pause') setPaused(false); e.preventDefault(); return; }
   const frei=!e.target||e.target===document.body||e.target===cv;
   if((e.code==='Enter'||e.code==='Space')&&frei){
@@ -1750,7 +1805,23 @@ document.querySelector('.reiter').addEventListener('keydown',e=>{
   const i=(REITER.indexOf(save.reiter)+(e.code==='ArrowRight'?1:REITER.length-1))%REITER.length;
   save.reiter=REITER[i]; speichern(); renderGarage(); $('reiter-'+REITER[i]).focus({preventScroll:true}); e.preventDefault();
 });
-document.querySelector('.g-tafel').addEventListener('click',e=>{ const b=e.target.closest('[data-akt]'); if(b) garageAkt(b.dataset.akt,b.dataset.key); });
+document.querySelector('.g-tafel').addEventListener('click',e=>{ const f=e.target.closest('[data-freshie]'); if(f){ steckbriefZeigen(f.dataset.freshie,f); return; } const b=e.target.closest('[data-akt]'); if(b) garageAkt(b.dataset.akt,b.dataset.key); });
+let steckbriefVon=null;
+function steckbriefZeigen(id,von){
+  const f=FRESHIE[id], hat=!!save.album[id], r=REGIONEN[f.region], tx=STECKBRIEF[id];
+  steckbriefVon=von||null;
+  $('sb-bild').src=G+f.bild; $('sb-bild').classList.toggle('fehlt',!hat);
+  $('sb-region').textContent=r.name+' · '+r.ort;
+  $('sb-name').textContent=hat?f.name:'Noch nicht gefunden';
+  $('sb-produkt').textContent=hat?f.produkt:'';
+  $('sb-charakter').textContent=hat?tx[0]:'Dieses Freshie wartet noch '+(r.name==='Stadt'?'in der Stadt':r.name==='Alp'?'auf der Alp':'auf dem Feld')+'. Wie es heisst und wie es so ist, erfährst du, sobald du es eingesammelt hast.';
+  $('sb-herkunft').textContent=hat?tx[1]:'';
+  $('sb-herkunft-titel').hidden=!hat; $('sb-charakter-titel').textContent=hat?'Charakter':'Hinweis';
+  $('steckbrief').hidden=false; sfx(hat?'einkleben':'kauf'); $('sb-zu').focus({preventScroll:true});
+}
+function steckbriefZu(){ if($('steckbrief').hidden) return; $('steckbrief').hidden=true; if(steckbriefVon&&document.contains(steckbriefVon)) steckbriefVon.focus({preventScroll:true}); }
+$('sb-zu').addEventListener('click',steckbriefZu);
+$('steckbrief').addEventListener('click',e=>{ if(e.target===$('steckbrief')) steckbriefZu(); });
 
 /* ================= Start ================= */
 function boot(data){
