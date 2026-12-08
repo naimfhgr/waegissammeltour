@@ -628,7 +628,7 @@ const REGIONEN={
     okt:[{a:3.3,l:40},{a:1.5,l:13},{a:.12,l:3.1}],r0:.75,anstieg:1000,zunahme:.0004,trend:.035,stufen:0,landung:25,
     blitz0:105,blitzPlus:50,blitzQuad:5,luftRate:14,luftMin:1.1,salto:60,
     farben:{himmel:'#9fd3ea',kante:'#5f9e45',kanteHell:'#a6d977',staub:'#d9c49a',tief:'rgba(70,44,20,.28)'},
-    wahrzeichen:[{b:'feld/w_bielersee.png',h:.3},{b:'feld/w_ligerz.png',h:.36}],
+    wahrzeichen:[{b:'feld/w_bielersee.png',h:.46},{b:'feld/w_ligerz.png',h:.4}],
     deko:[{b:'feld/baum.png',h:4,p:3},{b:'feld/traktor.png',h:2.2,p:1.2},{b:'energie/solarpanel.png',h:1.6,p:1.5},WINDRAD],dekoP:.55,
     freshies:[['ruebli','Rüebli-Röbi','Rüebli'],['salat','Salat-Sali','Salat'],['kartoffel','Härdöpfel-Hansli','Kartoffel'],['zwiebel','Zibele-Zita','Zwiebel'],['lauch','Lauch-Lisi','Lauch'],['kohl','Chabis-Chäppi','Kohl']]},
   alp:{name:'Alp',ort:'Berner Oberland',wohin:'auf die Alp',akk:'die Alp',preis:2500,mult:2,seed:7723,grip:.8,
@@ -636,7 +636,7 @@ const REGIONEN={
     okt:[{a:4.2,l:36,e:.86},{a:1.9,l:11},{a:.25,l:2.7}],r0:.8,anstieg:1100,zunahme:.0003,trend:.055,stufen:0,landung:40,
     blitz0:100,blitzPlus:38,blitzQuad:6,luftRate:28,luftMin:1.1,salto:120,
     farben:{himmel:'#8cc6ea',kante:'#7f8a83',kanteHell:'#c3cbc6',staub:'#cfd3d0',tief:'rgba(70,44,20,.28)'},
-    wahrzeichen:[{b:'alp/w_eiger.png',h:.46},{b:'alp/w_interlaken.png',h:.4}],
+    wahrzeichen:[{b:'alp/w_eiger.png',h:.58},{b:'alp/w_interlaken.png',h:.62}],
     deko:[{b:'alp/tanne.png',h:4.5,p:3},{b:'alp/kuh.png',h:1.5,p:1.6},{b:'energie/solarpanel.png',h:1.6,p:1},WINDRAD],dekoP:.5,
     freshies:[['milch','Milch-Meieli','Milch'],['kaese','Chäs-Chläusli','Käse'],['butter','Anke-Anneli','Butter'],['joghurt','Jogi-Jöggeli','Joghurt'],['rahm','Nidle-Nelli','Rahm'],['quark','Quark-Kari','Quark']]},
   stadt:{name:'Stadt',ort:'Zürich',wohin:'in die Stadt',akk:'die Stadt',preis:8000,mult:3,seed:4409,grip:.95,
@@ -644,7 +644,7 @@ const REGIONEN={
     okt:[{a:3.6,l:32},{a:1.2,l:12}],r0:.75,anstieg:1200,zunahme:.0003,trend:.058,stufen:1.25,landung:35,
     blitz0:130,blitzPlus:100,blitzQuad:14,luftRate:20,luftMin:1.1,salto:90,
     farben:{himmel:'#b7c3d3',kante:'#8f9497',kanteHell:'#d0d4d6',staub:'#d9d4cc',tief:'rgba(50,40,30,.3)'},
-    wahrzeichen:[{b:'stadt/w_grossmuenster.png',h:.4},{b:'stadt/w_primetower.png',h:.55},{b:'stadt/w_fraumuenster.png',h:.48}],
+    wahrzeichen:[{b:'stadt/w_grossmuenster.png',h:.46},{b:'stadt/w_primetower.png',h:.62},{b:'stadt/w_fraumuenster.png',h:.54}],
     deko:[{b:'stadt/haus.png',h:6,p:2.4},{b:'stadt/laden.png',h:3.8,p:1},{b:'stadt/laterne.png',h:3.6,p:2},{b:'energie/solarpanel.png',h:1.6,p:.8}],dekoP:.62,
     freshies:[['brot','Brot-Bruno','Brot'],['gipfeli','Gipfeli-Gigi','Gipfeli'],['zopf','Zöpfli-Züsi','Zopf'],['nussgipfel','Nussgipfel-Nöldi','Nussgipfel'],['weggli','Weggli-Wädi','Weggli'],['buerli','Bürli-Bärti','Bürli']]}
 };
@@ -1327,20 +1327,31 @@ function drawEbene(name,par,unten,hoehe){
   const h=Hh*hoehe, s=h/im.height, tw=im.width*s;
   const y=Hh*unten-h+clamp(dev*par*.6,-Hh*.08,Hh*.3);
   let x=-(((cam.x*ppm*par)%tw)+tw)%tw;
-  for(;x<W;x+=tw) ctx.drawImage(im,x,y,tw+1,h);
+  // unterste Zeile bis zum Bildschirmrand verlängern, damit die Hügel in Senken nicht schweben
+  for(;x<W;x+=tw){ ctx.drawImage(im,x,y,tw+1,h); if(y+h<Hh) ctx.drawImage(im,0,im.height-3,im.width,2,x,y+h-1,tw+1,Hh-(y+h)+2); }
 }
-/* Wahrzeichen der Region: eigene Parallax-Ebene vor den Hügeln, aber langsamer als die Strecke, etwa alle 280 m eines */
-const WZ_PAR=.3, WZ_ABSTAND=280;
+/* Wahrzeichen der Region: zweite Hintergrundebene.
+   Parallax nach der goldenen Regel: Himmel steht still, ferne Berge 0.06, Wahrzeichen 0.12, nahe Hügel 0.2, Strecke 1.
+   Der Fuss jedes Wahrzeichens liegt knapp unter der Bodenlinie, und die unterste Bildzeile wird bis zum Bildschirmrand
+   verlängert: So schwebt nichts, auch wenn das Gelände davor in eine Senke abfällt. */
+const WZ_PAR=.12, WZ_ABSTAND=430;
+/* Hügellinie der nahen Ebene (mitte.png, Pixel von 900): Sie liegt in allen Regionen auf 72 % der Bildhöhe,
+   und die Wahrzeichen stehen mit dem Fuss knapp dahinter. So verdecken die Hügel ihren Fuss, nichts schwebt. */
+const MITTE_LINIE={feld:758,alp:717,stadt:670}, MITTE_TAL={feld:802,alp:824,stadt:755}, MITTE_Y=.72;
+const mitteUnten=()=>MITTE_Y+1.1*(1-(MITTE_LINIE[save.region]||720)/900);
 function drawWahrzeichen(){
   const liste=R.wahrzeichen; if(!liste||!liste.length) return;
-  const dev=clamp((cam.y-R.trend*cam.x)*ppm,-200,200), dy=clamp(dev*WZ_PAR*.6,-Hh*.08,Hh*.3), weite=W/(ppm*WZ_PAR)+60;
-  const k0=Math.max(0,Math.floor((cam.x-weite-60)/WZ_ABSTAND)), k1=Math.ceil((cam.x+weite)/WZ_ABSTAND);
+  const dev=clamp((cam.y-R.trend*cam.x)*ppm,-200,200), dy=clamp(dev*WZ_PAR*.6,-Hh*.08,Hh*.3);
+  const tal=1.1*((MITTE_TAL[save.region]||800)-(MITTE_LINIE[save.region]||720))/900+.015;
+  const fuss=Hh*(MITTE_Y+tal)+clamp(dev*.2*.6,-Hh*.08,Hh*.3), weite=(W+Hh)/(ppm*WZ_PAR);
+  const k0=Math.max(0,Math.floor((cam.x-weite)/WZ_ABSTAND)-1), k1=Math.ceil((cam.x+weite)/WZ_ABSTAND)+1;
   for(let k=k0;k<=k1;k++){
     const d=liste[k%liste.length], im=bild(d.b); if(!im) continue;
-    const pos=60+k*WZ_ABSTAND+(hash(k,R.seed+909)-.5)*90;
-    const h=Hh*d.h*(W<Hh?.75:1), bw=h*im.width/im.height, x=W*.5+(pos-cam.x)*ppm*WZ_PAR-bw/2;
+    const pos=50+k*WZ_ABSTAND+(k?(hash(k,R.seed+909)-.5)*120:0);
+    const h=Hh*d.h*(W<Hh?.75:1), bw=h*im.width/im.height, x=W*cam.ax+(pos-cam.x)*ppm*WZ_PAR-bw/2;
     if(x>W||x+bw<0) continue;
-    ctx.drawImage(im,x,Hh*cam.ay+.9*sc+dy*.25-h,bw,h);
+    const y=fuss-h;
+    ctx.drawImage(im,x,y,bw,h);
   }
 }
 function drawDeko(x0,x1,zeit){
@@ -1535,7 +1546,7 @@ function drawFx(dt){
 }
 function render(dt,zeit){
   ctx=mainCtx; ctx.setTransform(dpr,0,0,dpr,0,0);
-  drawHimmel(); drawEbene('hinten',.06,.93,.95); drawEbene('mitte',.2,1.02,1.1); drawWahrzeichen();
+  drawHimmel(); drawEbene('hinten',.06,.93,.95); drawWahrzeichen(); drawEbene('mitte',.2,mitteUnten(),1.1);
   let shx=0, shy=0;
   if(lauf.wackeln>0){ shx=(Math.random()-.5)*14*lauf.wackeln; shy=(Math.random()-.5)*14*lauf.wackeln; lauf.wackeln=Math.max(0,lauf.wackeln-dt*2.6); }
   let bx=0, by=0;
