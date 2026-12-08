@@ -66,7 +66,8 @@ Das Spiel läuft komplett clientseitig im Browser (Desktop & Mobile):
 
 ### Lokal ausführen
 ```bash
-git clone [https://github.com/naimfhgr/](https://github.com/naimfhgr/)<DEIN-REPO-NAME>.git
-cd <DEIN-REPO-NAME>
-# index.html direkt im Browser öffnen oder einen lokalen Server starten, z. B.:
+git clone https://github.com/naimfhgr/waegissammeltour.git
+cd waegissammeltour
+# einen lokalen Server starten, z. B.:
 npx serve .
+```
