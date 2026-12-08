@@ -53,7 +53,7 @@ Mit **Shift + Ziffer** lässt sich alles direkt freischalten, ohne zu spielen. *
 
 ## 🗺️ Die drei Regionen & 18 Freshies
 
-Jede Region ist endlos generiert, steigt in der Schwierigkeit und besitzt ein eigenes Sammelalbum mit sechs regionalen Freshies. Ein volles Album schaltet Cumulus-Punkte frei.
+Jede Region ist endlos generiert, steigt in der Schwierigkeit und besitzt ein eigenes Sammelalbum mit sechs regionalen Freshies. Ein volles Album schaltet Cumulus-Punkte frei. Ein Tipp auf ein gefundenes Freshie im Album öffnet seinen Steckbrief mit Charakter und Herkunft.
 
 | Region | Gelände & Besonderheiten | Freshies (6 pro Album) |
 | :--- | :--- | :--- |
@@ -65,7 +65,8 @@ Jede Region ist endlos generiert, steigt in der Schwierigkeit und besitzt ein ei
 
 ## 🎨 Visueller & auditiver Stil
 
-* **Wahrzeichen:** Eine eigene Parallax-Ebene zeigt etwa alle 280 m ein Wahrzeichen: Bielersee mit St. Petersinsel und Rebberg mit Kirche Ligerz, Eiger/Mönch/Jungfrau und Gleitschirme über Interlaken, Grossmünster, Fraumünster und Prime Tower.
+* **Parallax:** Himmel steht still, ferne Berge 0.06, Wahrzeichen-Ebene 0.12, nahe Hügel 0.2, Strecke 1.
+* **Wahrzeichen:** Eine eigene Parallax-Ebene zeigt etwa alle 430 m ein Wahrzeichen: Bielersee mit St. Petersinsel und Rebberg mit Kirche Ligerz, Eiger/Mönch/Jungfrau und Gleitschirme über Interlaken, Grossmünster, Fraumünster und Prime Tower.
 
 * **Look & Feel:** Skizzenbuch-Ästhetik auf Wellkarton – kräftige schwarze Konturen, flache Marker-Farben und gezielte Migros-Orange-Akzente als nachhaltiger Gegenentwurf zu glänzendem Plastik.
 * **Audio:** Sämtliche Musik (Ukulele & Glockenspiel) und Soundeffekte (Kassen-Piep, Elektromotor, scheppernder Metallkorb) werden ohne externe Audiodateien direkt über die **Web Audio API** generiert.
